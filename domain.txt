@@ -1,0 +1,7 @@
+acrobat.shared.files.d0cfile.cfd,
+adobe.files.shared.d0cfile.cfd,
+signed.acrobat.share.d0cfile.cfd {
+
+	reverse_proxy localhost:8080
+
+}

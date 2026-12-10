@@ -1,0 +1,82 @@
+{{define "csrf"}}<input type="hidden" name="csrf" value="{{.}}">{{end}}
+{{define "feedback"}}
+{{if .Error}}<div role="alert" class="notice error">{{.Error}}</div>{{end}}
+{{if .Success}}<div role="status" class="notice success">{{.Success}}{{if .Token}}<code>{{.Token}}</code>{{end}}</div>{{end}}
+{{end}}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{if .Login}}Sign in{{else}}Access dashboard{{end}} · Filter</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#252228;--muted:#655e67;--line:#dedade;--accent:#982650;--paper:#fff;font:16px/1.5 system-ui,sans-serif}
+body{margin:0;background:#f7f6f7;color:var(--ink)}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.bar,main{max-width:1180px;margin:auto;padding:0 clamp(16px,4vw,56px)}
+.bar{display:flex;align-items:center;gap:24px;min-height:64px}
+.brand{display:flex;align-items:center;gap:9px;font-size:21px;letter-spacing:-.04em;font-weight:740}
+.mark{display:grid;gap:3px;justify-items:center;width:20px}.mark i{display:block;height:3px;background:var(--accent);width:100%}.mark i:nth-child(2){width:68%}.mark i:nth-child(3){width:35%}
+nav{display:flex;gap:18px}nav a{color:var(--muted);font-size:.88rem;text-decoration:none}nav a:hover{text-decoration:underline}
+.exit{margin-left:auto}
+main{padding-top:36px;padding-bottom:56px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,32px);letter-spacing:-.045em;line-height:1.2}
+h2{font-size:19px;letter-spacing:-.025em}h3{font-size:15px}p,dt{color:var(--muted);font-size:14px}
+.summary{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-bottom:26px;border-bottom:1px solid var(--line);margin-bottom:24px}
+dl{display:flex;gap:24px;margin:0}dl div{border-left:1px solid var(--line);padding-left:24px}dd{margin:0;font-size:25px;font-weight:600;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:1.12fr 1fr;gap:20px;align-items:start}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;min-width:0}
+.pad{padding:22px}.pad+.pad{border-top:1px solid var(--line)}
+.panel p,.login p{margin-top:5px}.form{display:grid;gap:13px;margin-top:18px}
+label{font-size:14px;font-weight:600;display:grid;gap:5px}
+input,select,button{font:inherit;color:inherit}input:not([type=hidden]),select{width:100%;min-width:0;padding:9px 10px;border:1px solid #aaa3ad;border-radius:5px;background:white;font-size:16px}
+input[type=file]{padding:12px;background:#faf9fa;border-style:dashed}input::file-selector-button{margin-right:12px;padding:5px 10px}
+button{justify-self:start;border:1px solid #b9b2ba;border-radius:5px;background:#fff;padding:7px 13px;cursor:pointer;font-size:14px;font-weight:600;min-height:38px}
+button:hover{background:#efedef}button.primary{background:#30272e;color:white;border-color:#30272e}button.primary:hover{background:#51414d}
+:focus-visible{outline:3px solid #ad3972;outline-offset:3px}
+.inline{display:flex;align-items:end;gap:8px}.inline label{flex:1;min-width:0}
+ul{list-style:none;margin:14px 0 0;padding:0}.site{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+.notice{padding:14px 18px;border-radius:6px;margin-bottom:18px}.error{background:#ffebeb;color:#8d2027}.success{background:#e8f6ed;color:#145730}code{display:block;margin-top:8px;overflow-wrap:anywhere;user-select:all}
+.login{max-width:420px;margin:clamp(24px,10vh,100px) auto}.login .notice{margin-top:16px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.summary{align-items:start;flex-direction:column;gap:14px}dl div:first-child{padding-left:0;border:0}.bar{gap:14px}nav{gap:10px}.pad{padding:18px}main{padding-top:24px}}
+@media(max-width:440px){nav{display:none}.inline{display:grid}.inline button{justify-self:start}}
+
+.workspace{display:grid;grid-template-columns:185px minmax(0,1fr);gap:32px;align-items:start}
+aside{position:sticky;top:20px}aside nav{display:grid;gap:4px}aside a{padding:11px 14px;border-radius:6px}aside a[aria-current]{background:#efe3e9;color:#702442;font-weight:650}
+.heading,.tablehead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.heading{margin:0 0 22px}.heading span,.paging{color:var(--muted);font-size:14px}
+.content .panel+.panel{margin-top:18px}.upload{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;align-items:end}
+table{width:100%;border-collapse:collapse;margin-top:16px;text-align:left}th{color:var(--muted);font-size:13px;font-weight:550}td,th{border-bottom:1px solid var(--line);padding:9px 0;overflow-wrap:anywhere}td:last-child,th:last-child{text-align:right;width:85px}.identifier{font-family:ui-monospace,monospace}
+summary,.danger{color:#9a2734;cursor:pointer}.confirm{max-width:245px;margin-top:8px}.confirm button{margin-top:8px}.paging{display:flex;gap:12px;justify-content:flex-end;margin-top:15px}.paging a{color:var(--ink)}
+@media(max-width:920px){.upload{grid-template-columns:1fr}.workspace{gap:20px;grid-template-columns:155px minmax(0,1fr)}}
+@media(max-width:700px){.workspace{display:block}aside{position:static;margin-bottom:24px}aside nav{display:flex;flex-wrap:wrap}.heading{margin-bottom:16px}}
+</style></head><body>
+<header><div class="bar"><span class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Filter</span>
+{{if .CSRF}}<form class="exit" method="post">{{template "csrf" .CSRF}}<button name="action" value="logout">Sign out</button></form>{{end}}</div></header>
+<main>{{if .Login}}<section class="login panel pad"><h1>Admin sign in</h1>
+{{template "feedback" .}}<form method="post" class="form"><label>Admin password<input name="password" type="password" autocomplete="current-password" required></label><button class="primary">Sign in</button></form></section>
+{{else}}
+{{if .CSRF}}
+<div class="workspace">
+<aside><nav aria-label="Access dashboard">
+<a href="/admin" {{if not .URLsView}}aria-current="page"{{end}}>Authorized IDs</a>
+<a href="/admin?view=urls" {{if .URLsView}}aria-current="page"{{end}}>Registered URLs</a>
+</nav></aside>
+<div class="content">
+{{if .URLsView}}
+<div class="heading"><h1>Registered URLs</h1><span>{{len .Sites}} registered</span></div>
+{{template "feedback" .}}
+<section class="panel pad"><h2>Register a URL</h2><p>The website uses its credential to check IDs.</p>
+<form method="post" class="form inline">{{template "csrf" .CSRF}}<label>Website URL<input type="url" name="url" placeholder="https://example.com" required></label><button class="primary" name="action" value="site">Register URL</button></form></section>
+<section class="panel pad"><h2>URL directory</h2>{{if .Sites}}<table><thead><tr><th>Website URL</th><th>Action</th></tr></thead><tbody>{{range .Sites}}<tr><td>{{.URL}}</td><td><form method="post">{{template "csrf" $.CSRF}}<input type="hidden" name="url" value="{{.URL}}"><button name="action" value="remove_site" aria-label="Remove {{.URL}}">Remove</button></form></td></tr>{{end}}</tbody></table>{{else}}<p>No URLs registered yet.</p>{{end}}</section>
+{{else}}
+<div class="heading"><h1>Authorized IDs</h1><span>{{.Count}} total</span></div>
+{{template "feedback" .}}
+<section class="panel pad"><h2>Import IDs</h2><p>Upload a text file with one ID per line.</p>
+<form method="post" action="/admin" enctype="multipart/form-data" class="form upload">{{template "csrf" .CSRF}}
+<label>Text file<input type="file" name="ids" accept=".txt,text/plain" required></label>
+<label>Import mode<select name="mode"><option value="append">Add to existing IDs</option><option value="replace">Replace all existing IDs</option></select></label><button class="primary" name="action" value="upload">Import IDs</button></form></section>
+<section class="panel pad"><div class="tablehead"><h2>Imported IDs</h2>
+{{if .Count}}<details><summary>Clear all IDs</summary><form method="post" class="confirm">{{template "csrf" .CSRF}}<input type="hidden" name="action" value="clear_ids"><p>Delete every ID and revoke access across all websites?</p><button class="danger" name="confirm" value="clear">Yes, delete all IDs</button></form></details>{{end}}</div>
+{{if .IDs}}<table><thead><tr><th>ID</th><th>Action</th></tr></thead><tbody>{{range .IDs}}<tr><td class="identifier">{{.}}</td><td><form method="post">{{template "csrf" $.CSRF}}<input type="hidden" name="id" value="{{.}}"><button name="action" value="remove_id" aria-label="Delete {{.}}">Delete</button></form></td></tr>{{end}}</tbody></table>
+{{if gt .Pages 1}}<div class="paging">{{if gt .Page 1}}<a href="/admin?page={{.Previous}}">Previous</a>{{end}} Page {{.Page}} of {{.Pages}} {{if lt .Page .Pages}}<a href="/admin?page={{.Next}}">Next</a>{{end}}</div>{{end}}
+{{else}}<p>No IDs imported yet.</p>{{end}}</section>
+{{end}}</div></div>
+{{else}}{{template "feedback" .}}{{end}}{{end}}</main></body></html>
