@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	_ "embed"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -17,6 +18,18 @@ type MiddlewareFunc func(http.Handler) http.Handler
 
 const accessCookie = "__Host-filter-id"
 
+//go:embed 404.html
+var notFoundHTML string
+
+func serveNotFound(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.WriteHeader(http.StatusNotFound)
+	if r.Method != http.MethodHead {
+		_, _ = io.WriteString(w, notFoundHTML)
+	}
+}
+
 func AllowlistMiddleware(endpoint, token string) (MiddlewareFunc, error) {
 	u, err := url.Parse(endpoint)
 	if err != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || token == "" {
@@ -29,7 +42,7 @@ func AllowlistMiddleware(endpoint, token string) (MiddlewareFunc, error) {
 			w.Header().Set("Referrer-Policy", "no-referrer")
 			id, fromLink := requestID(r)
 			if id == "" || len(id) > 512 || !allowedID(r.Context(), client, endpoint, token, id) {
-				w.WriteHeader(http.StatusNotFound)
+				serveNotFound(w, r)
 				return
 			}
 			if fromLink && r.Method == http.MethodGet {
